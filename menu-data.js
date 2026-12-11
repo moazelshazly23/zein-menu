@@ -4,10 +4,8 @@
 const MENU_DATA = {
   restaurant: {
     name: "مطعم زين",
-    tagline: "زين اللمة",
-    sub: "زين أطعمه",
-    delivery: "خدمة توصيل 24 ساعة",
-    priceNote: "جميع الأصناف 99 جنيه",
+    slogan: "زين الطعم زين اللمة",
+    delivery: "خدمة توصيل ٢٤ ساعة",
     whatsapp: "201070823703",
     phones: ["01070823703", "01133684282"]
   },
