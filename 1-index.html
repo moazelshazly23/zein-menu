@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8e1c22">
+<title>مطعم زين | منيو</title>
+<meta name="description" content="منيو مطعم زين — بيتزا، مكرونات، كريب، سندوتشات، سوري، مشويات وصواني. خدمة توصيل ٢٤ ساعة.">
+<meta property="og:title" content="مطعم زين | منيو">
+<meta property="og:description" content="منيو مطعم زين — اطلب الآن على واتساب. خدمة توصيل ٢٤ ساعة.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero__inner">
+    <img class="hero__logo" src="logo.png" alt="شعار مطعم زين">
+    <p class="hero__slogan">زين الطعم زين اللمة</p>
+    <p class="hero__delivery">خدمة توصيل ٢٤ ساعة</p>
+  </div>
+</header>
+
+<nav class="catnav" id="sectionNav" aria-label="أقسام المنيو"></nav>
+
+<main id="menu" class="menu"></main>
+
+<footer class="site-footer">
+  <p class="footer__title">للتواصل والطلب</p>
+  <div class="footer__phones">
+    <a class="footer__phone" href="tel:01070823703" dir="ltr">01070823703</a>
+    <a class="footer__phone" href="tel:01133684282" dir="ltr">01133684282</a>
+  </div>
+  <p class="footer__delivery">خدمة توصيل ٢٤ ساعة</p>
+  <p class="footer__slogan">زين الطعم زين اللمة</p>
+</footer>
+
+<div class="cart-bar" id="cartBar" hidden>
+  <button class="cart-bar__btn" id="openReview" type="button">
+    <span class="cart-bar__count" id="cartCount">0</span>
+    <span class="cart-bar__label">مراجعة الطلب</span>
+    <span class="cart-bar__total"><span id="cartTotal">0</span> جنيه</span>
+  </button>
+</div>
+
+<div class="overlay" id="overlay" hidden></div>
+
+<section class="sheet" id="reviewSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet__handle" aria-hidden="true"></div>
+  <div class="sheet__head">
+    <h2 class="sheet__title" id="sheetTitle">مراجعة الطلب</h2>
+    <button class="sheet__close" id="closeReview" type="button" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sheet__body" id="reviewList"></div>
+  <div class="sheet__foot">
+    <div class="sheet__total-row">
+      <span>الإجمالي</span>
+      <strong><span id="reviewTotal">0</span> جنيه</strong>
+    </div>
+    <label class="notes-label" for="orderNotes">ملاحظات على الطلب (اختياري)</label>
+    <textarea class="notes" id="orderNotes" rows="2" placeholder="مثال: بدون بصل، العنوان، رقم الشقة..."></textarea>
+    <a class="send-btn" id="sendOrder" href="#" target="_blank" rel="noopener">إرسال الطلب على واتساب</a>
+    <p class="sheet__hint">هيتفتح واتساب برسالة فيها طلبك، ابعت الرسالة للمطعم لإتمام الطلب.</p>
+  </div>
+</section>
+
+<script src="menu-data.js?v=5"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>
