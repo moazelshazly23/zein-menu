@@ -61,6 +61,20 @@
     return countItems() * PRICE;
   }
 
+  /* a section is either a flat list of items or a list of sub-groups
+     (the small badges the printed menu prints inside a section) */
+  function blocksFor(section) {
+    if (section.groups && section.groups.length) return section.groups;
+    return [{ items: section.items || [] }];
+  }
+
+  function noteEl(text) {
+    var p = document.createElement("p");
+    p.className = "section-note";
+    p.textContent = text;
+    return p;
+  }
+
   /* ---------- render menu ---------- */
   function buildMenu() {
     var navFrag = document.createDocumentFragment();
@@ -78,7 +92,7 @@
       chip.addEventListener("click", function () {
         var target = document.getElementById("sec-" + section.id);
         if (target) {
-          var top = target.getBoundingClientRect().top + window.pageYOffset - 58;
+          var top = target.getBoundingClientRect().top + window.pageYOffset - 62;
           window.scrollTo({ top: top, behavior: "smooth" });
         }
       });
@@ -89,67 +103,69 @@
       sec.className = "section";
       sec.id = "sec-" + section.id;
 
-      var ribbon = document.createElement("div");
-      ribbon.className = "ribbon";
+      var head = document.createElement("div");
+      head.className = "sec-head";
       var h2 = document.createElement("h2");
       h2.textContent = section.title;
-      ribbon.appendChild(h2);
-      sec.appendChild(ribbon);
+      head.appendChild(h2);
+      sec.appendChild(head);
 
-      if (section.note) {
-        var note = document.createElement("p");
-        note.className = "section-note";
-        note.textContent = section.note;
-        sec.appendChild(note);
-      }
+      blocksFor(section).forEach(function (group) {
+        var wrap = document.createElement("div");
+        wrap.className = "group";
 
-      var grid = document.createElement("div");
-      grid.className = "grid";
+        if (group.title) {
+          var subHead = document.createElement("h3");
+          subHead.className = "sub-head";
+          subHead.textContent = group.title;
+          wrap.appendChild(subHead);
+        }
 
-      section.items.forEach(function (name, i) {
-        var key = keyFor(section.id, name);
-        menuIndex[key] = { name: name, section: section.title };
+        var grid = document.createElement("div");
+        grid.className = "grid";
 
-        var card = document.createElement("article");
-        card.className = "card";
-        card.dataset.key = key;
+        (group.items || []).forEach(function (name) {
+          var key = keyFor(section.id, name);
+          menuIndex[key] = { name: name, section: section.title };
 
-        var title = document.createElement("h3");
-        title.className = "card__name";
-        title.textContent = name;
-        card.appendChild(title);
+          var card = document.createElement("article");
+          card.className = "card";
+          card.dataset.key = key;
 
-        var bottom = document.createElement("div");
-        bottom.className = "card__bottom";
+          var title = document.createElement("h3");
+          title.className = "card__name";
+          title.textContent = name;
+          card.appendChild(title);
 
-        var price = document.createElement("div");
-        price.className = "card__price";
-        price.innerHTML = PRICE + ' <span>' + CURRENCY + '</span>';
-        bottom.appendChild(price);
+          var foot = document.createElement("div");
+          foot.className = "card__foot";
 
-        var action = document.createElement("div");
-        action.className = "card__action";
-        action.dataset.role = "action";
-        bottom.appendChild(action);
+          var price = document.createElement("div");
+          price.className = "card__price";
+          price.innerHTML = PRICE + " <span>" + CURRENCY + "</span>";
+          foot.appendChild(price);
 
-        card.appendChild(bottom);
-        grid.appendChild(card);
-        renderCardAction(card, key);
+          var action = document.createElement("div");
+          action.className = "card__action";
+          action.dataset.role = "action";
+          foot.appendChild(action);
+
+          card.appendChild(foot);
+          grid.appendChild(card);
+          renderCardAction(card, key);
+        });
+
+        wrap.appendChild(grid);
+
+        if (group.note) wrap.appendChild(noteEl(group.note));
+
+        sec.appendChild(wrap);
       });
 
-      sec.appendChild(grid);
+      if (section.note) sec.appendChild(noteEl(section.note));
+
       menuFrag.appendChild(sec);
     });
-
-    // decorative printed badge (no items, no price)
-    if (MENU_DATA.badge) {
-      var callout = document.createElement("div");
-      callout.className = "badge-callout";
-      var span = document.createElement("span");
-      span.textContent = MENU_DATA.badge;
-      callout.appendChild(span);
-      menuFrag.appendChild(callout);
-    }
 
     navEl.appendChild(navFrag);
     menuEl.appendChild(menuFrag);
@@ -237,6 +253,7 @@
     cartCount.textContent = n;
     cartTotal.textContent = total;
     cartBar.hidden = n === 0;
+    document.body.classList.toggle("has-cart", n > 0);
     if (n === 0 && sheet.classList.contains("is-open")) closeSheet();
   }
 
@@ -373,7 +390,7 @@
           });
         }
       });
-    }, { rootMargin: "-56px 0px -70% 0px", threshold: 0 });
+    }, { rootMargin: "-62px 0px -70% 0px", threshold: 0 });
 
     sections.forEach(function (s) { observer.observe(s); });
   }
