@@ -3,37 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12100e">
+<meta name="theme-color" content="#8e1c22">
 <title>مطعم زين | منيو</title>
-<meta name="description" content="منيو مطعم زين — بيتزا، مكرونات، كريب، سندوتشات، مشويات وبوكسات. خدمة توصيل 24 ساعة.">
+<meta name="description" content="منيو مطعم زين — بيتزا، مكرونات، كريب، سندوتشات، سوري، مشويات وصواني. خدمة توصيل ٢٤ ساعة.">
 <meta property="og:title" content="مطعم زين | منيو">
-<meta property="og:description" content="منيو مطعم زين — اطلب الآن على واتساب. خدمة توصيل 24 ساعة.">
+<meta property="og:description" content="منيو مطعم زين — اطلب الآن على واتساب. خدمة توصيل ٢٤ ساعة.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
-<header class="site-header">
-  <div class="logo-wrap">
-    <img class="logo" src="logo.png" alt="شعار مطعم زين">
+<header class="hero">
+  <div class="hero__inner">
+    <img class="hero__logo" src="logo.png" alt="شعار مطعم زين">
+    <p class="hero__slogan">زين الطعم زين اللمة</p>
+    <p class="hero__delivery">خدمة توصيل ٢٤ ساعة</p>
   </div>
-  <p class="brand-line">زين الطعم زين اللمة</p>
-  <p class="delivery-line">خدمة توصيل ٢٤ ساعة</p>
 </header>
 
-<nav class="section-nav" id="sectionNav" aria-label="أقسام المنيو"></nav>
+<nav class="catnav" id="sectionNav" aria-label="أقسام المنيو"></nav>
 
 <main id="menu" class="menu"></main>
 
 <footer class="site-footer">
-  <div class="footer-badge">للتواصل</div>
-  <a class="footer-phone" href="tel:01070823703">01070823703</a>
-  <a class="footer-phone" href="tel:01133684282">01133684282</a>
-  <p class="footer-note">خدمة توصيل 24 ساعة</p>
-  <p class="footer-brand">زين الطعم زين اللمة</p>
+  <p class="footer__title">للتواصل والطلب</p>
+  <div class="footer__phones">
+    <a class="footer__phone" href="tel:01070823703" dir="ltr">01070823703</a>
+    <a class="footer__phone" href="tel:01133684282" dir="ltr">01133684282</a>
+  </div>
+  <p class="footer__delivery">خدمة توصيل ٢٤ ساعة</p>
+  <p class="footer__slogan">زين الطعم زين اللمة</p>
 </footer>
 
 <div class="cart-bar" id="cartBar" hidden>
@@ -65,7 +67,7 @@
   </div>
 </section>
 
-<script src="menu-data.js?v=4"></script>
-<script src="app.js"></script>
+<script src="menu-data.js?v=5"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
