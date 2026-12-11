@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -54,20 +54,45 @@
     <h2 class="sheet__title" id="sheetTitle">مراجعة الطلب</h2>
     <button class="sheet__close" id="closeReview" type="button" aria-label="إغلاق">✕</button>
   </div>
-  <div class="sheet__body" id="reviewList"></div>
+  <div class="sheet__body">
+    <div class="order-form">
+      <p class="form-label">طريقة الاستلام</p>
+      <div class="mode" id="modeGroup" role="radiogroup" aria-label="طريقة الاستلام">
+        <button class="mode__opt" type="button" role="radio" aria-checked="true" data-mode="delivery">توصيل</button>
+        <button class="mode__opt" type="button" role="radio" aria-checked="false" data-mode="pickup">استلام من الفرع</button>
+      </div>
+      <div class="fields">
+        <label class="field">
+          <span class="field__label">الاسم</span>
+          <input class="field__input" id="custName" type="text" autocomplete="name" placeholder="اكتب اسمك">
+        </label>
+        <label class="field">
+          <span class="field__label">رقم التليفون</span>
+          <input class="field__input" id="custPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr">
+        </label>
+        <label class="field" id="addressField">
+          <span class="field__label">العنوان</span>
+          <textarea class="field__input" id="custAddress" rows="2" placeholder="الشارع، رقم العمارة، الدور، الشقة"></textarea>
+        </label>
+      </div>
+      <label class="notes-label" for="orderNotes">ملاحظات على الطلب (اختياري)</label>
+      <textarea class="notes" id="orderNotes" rows="2" placeholder="مثال: بدون بصل، الطلب يكون سخن"></textarea>
+    </div>
+    <p class="form-label form-label--items">الأصناف</p>
+    <div id="reviewList"></div>
+  </div>
   <div class="sheet__foot">
     <div class="sheet__total-row">
       <span>الإجمالي</span>
       <strong><span id="reviewTotal">0</span> جنيه</strong>
     </div>
-    <label class="notes-label" for="orderNotes">ملاحظات على الطلب (اختياري)</label>
-    <textarea class="notes" id="orderNotes" rows="2" placeholder="مثال: بدون بصل، العنوان، رقم الشقة..."></textarea>
+    <p class="form-error" id="formError" role="alert" hidden></p>
     <a class="send-btn" id="sendOrder" href="#" target="_blank" rel="noopener">إرسال الطلب على واتساب</a>
     <p class="sheet__hint">هيتفتح واتساب برسالة فيها طلبك، ابعت الرسالة للمطعم لإتمام الطلب.</p>
   </div>
 </section>
 
 <script src="menu-data.js?v=5"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
