@@ -3,10 +3,14 @@
   "use strict";
 
   var STORAGE_KEY = "zein_cart_v1";
+  var CUST_KEY = "zein_cust_v1";
   var PRICE = MENU_DATA.price;
   var CURRENCY = MENU_DATA.currency;
+  var MODE_LABEL = { delivery: "توصيل", pickup: "استلام من الفرع" };
 
   var cart = loadCart(); // { itemKey: qty }
+  var cust = loadCust(); // { mode, name, phone, address }
+  var attempted = false; // هل حاول يبعت الطلب قبل كده؟
   var menuIndex = {}; // itemKey -> {name, section}
 
   var menuEl = document.getElementById("menu");
@@ -20,6 +24,13 @@
   var reviewTotal = document.getElementById("reviewTotal");
   var sendBtn = document.getElementById("sendOrder");
   var notesEl = document.getElementById("orderNotes");
+  var modeGroup = document.getElementById("modeGroup");
+  var modeBtns = Array.prototype.slice.call(modeGroup.querySelectorAll(".mode__opt"));
+  var nameEl = document.getElementById("custName");
+  var phoneEl = document.getElementById("custPhone");
+  var addressEl = document.getElementById("custAddress");
+  var addressField = document.getElementById("addressField");
+  var formError = document.getElementById("formError");
 
   /* ---------- helpers ---------- */
   function loadCart() {
@@ -44,6 +55,31 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
     } catch (e) {
       /* storage may be unavailable; cart still works in memory */
+    }
+  }
+
+  function loadCust() {
+    var base = { mode: "delivery", name: "", phone: "", address: "" };
+    try {
+      var raw = localStorage.getItem(CUST_KEY);
+      if (!raw) return base;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return base;
+      if (parsed.mode === "pickup" || parsed.mode === "delivery") base.mode = parsed.mode;
+      if (typeof parsed.name === "string") base.name = parsed.name;
+      if (typeof parsed.phone === "string") base.phone = parsed.phone;
+      if (typeof parsed.address === "string") base.address = parsed.address;
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function saveCust() {
+    try {
+      localStorage.setItem(CUST_KEY, JSON.stringify(cust));
+    } catch (e) {
+      /* storage may be unavailable */
     }
   }
 
@@ -257,6 +293,70 @@
     if (n === 0 && sheet.classList.contains("is-open")) closeSheet();
   }
 
+  /* ---------- order form: mode + customer fields ---------- */
+  function setMode(mode) {
+    if (mode !== "pickup") mode = "delivery";
+    cust.mode = mode;
+    saveCust();
+    paintMode();
+    addressField.hidden = mode !== "delivery";
+    if (attempted) showMissing();
+    syncSend();
+  }
+
+  function paintMode() {
+    modeBtns.forEach(function (btn) {
+      var on = btn.dataset.mode === cust.mode;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-checked", on ? "true" : "false");
+    });
+  }
+
+  function readFields() {
+    cust.name = nameEl.value || "";
+    cust.phone = phoneEl.value || "";
+    cust.address = addressEl.value || "";
+    saveCust();
+  }
+
+  function digitsOnly(str) {
+    return String(str || "").replace(/[^\d]/g, "");
+  }
+
+  /* بترجع قائمة الحقول الناقصة بلغتها */
+  function missingFields() {
+    var out = [];
+    if (!cust.name.trim()) out.push({ id: "custName", label: "الاسم" });
+    if (digitsOnly(cust.phone).length < 8) out.push({ id: "custPhone", label: "رقم التليفون" });
+    if (cust.mode === "delivery" && !cust.address.trim()) out.push({ id: "custAddress", label: "العنوان" });
+    return out;
+  }
+
+  function markInvalid(missing) {
+    ["custName", "custPhone", "custAddress"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var bad = missing.some(function (m) { return m.id === id; });
+      el.classList.toggle("is-invalid", bad);
+      if (bad) el.setAttribute("aria-invalid", "true");
+      else el.removeAttribute("aria-invalid");
+    });
+  }
+
+  function showMissing() {
+    var missing = missingFields();
+    if (missing.length) {
+      var labels = missing.map(function (m) { return m.label; });
+      formError.textContent = "لسه ناقص: " + labels.join("، ");
+      formError.hidden = false;
+    } else {
+      formError.hidden = true;
+      formError.textContent = "";
+    }
+    markInvalid(missing);
+    return missing;
+  }
+
   /* ---------- review sheet ---------- */
   function renderReview() {
     reviewList.innerHTML = "";
@@ -269,6 +369,7 @@
       reviewTotal.textContent = "0";
       sendBtn.classList.add("is-disabled");
       sendBtn.setAttribute("href", "#");
+      formError.hidden = true;
       return;
     }
 
@@ -279,10 +380,10 @@
       var row = document.createElement("div");
       row.className = "line";
 
-      var nameEl = document.createElement("div");
-      nameEl.className = "line__name";
-      nameEl.textContent = info.name;
-      row.appendChild(nameEl);
+      var nameCell = document.createElement("div");
+      nameCell.className = "line__name";
+      nameCell.textContent = info.name;
+      row.appendChild(nameCell);
 
       var stepper = document.createElement("div");
       stepper.className = "stepper";
@@ -327,12 +428,31 @@
     var total = totalPrice();
     reviewTotal.textContent = total;
     sendBtn.classList.remove("is-disabled");
+    syncSend();
+  }
+
+  /* بيحدّث لينك واتساب، ولو العميل حاول يبعت بيوريه الناقص */
+  function syncSend() {
+    if (Object.keys(cart).length === 0) return;
     sendBtn.setAttribute("href", buildWhatsAppLink());
+    if (attempted) showMissing();
   }
 
   function buildWhatsAppLink() {
     var lines = [];
     lines.push("طلب جديد من منيو مطعم زين");
+    lines.push("طريقة الاستلام: " + (MODE_LABEL[cust.mode] || MODE_LABEL.delivery));
+
+    var name = cust.name.trim();
+    var phone = cust.phone.trim();
+    var address = cust.address.trim();
+    var notes = (notesEl && notesEl.value ? notesEl.value : "").trim();
+
+    if (name) lines.push("الاسم: " + name);
+    if (phone) lines.push("رقم التليفون: " + phone);
+    if (cust.mode === "delivery" && address) lines.push("العنوان: " + address);
+    if (notes) lines.push("ملاحظات: " + notes);
+
     lines.push("");
     Object.keys(cart).forEach(function (key) {
       var info = menuIndex[key] || { name: key.split("::")[1] || key };
@@ -341,12 +461,6 @@
     });
     lines.push("");
     lines.push("الإجمالي: " + totalPrice() + " " + CURRENCY);
-
-    var notes = (notesEl && notesEl.value ? notesEl.value : "").trim();
-    if (notes) {
-      lines.push("");
-      lines.push("ملاحظات: " + notes);
-    }
 
     var text = lines.join("\n");
     return "https://wa.me/" + MENU_DATA.restaurant.whatsapp + "?text=" + encodeURIComponent(text);
@@ -402,13 +516,55 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && sheet.classList.contains("is-open")) closeSheet();
   });
+
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setMode(btn.dataset.mode);
+    });
+  });
+
+  [nameEl, phoneEl, addressEl].forEach(function (el) {
+    el.addEventListener("input", function () {
+      readFields();
+      if (attempted) showMissing();
+      syncSend();
+    });
+  });
+
   if (notesEl) {
     notesEl.addEventListener("input", function () {
       if (Object.keys(cart).length) sendBtn.setAttribute("href", buildWhatsAppLink());
     });
   }
 
+  sendBtn.addEventListener("click", function (e) {
+    if (Object.keys(cart).length === 0) {
+      e.preventDefault();
+      return;
+    }
+    attempted = true;
+    readFields();
+    var missing = showMissing();
+    if (missing.length) {
+      e.preventDefault();
+      var first = document.getElementById(missing[0].id);
+      if (first) {
+        if (first.scrollIntoView) first.scrollIntoView({ block: "center", behavior: "smooth" });
+        first.focus({ preventScroll: true });
+      }
+      return;
+    }
+    formError.hidden = true;
+    sendBtn.setAttribute("href", buildWhatsAppLink());
+  });
+
   /* ---------- init ---------- */
+  nameEl.value = cust.name;
+  phoneEl.value = cust.phone;
+  addressEl.value = cust.address;
+  paintMode();
+  addressField.hidden = cust.mode !== "delivery";
+
   buildMenu();
   syncCartUI();
   trackScroll();
